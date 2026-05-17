@@ -22,42 +22,38 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     setLoading((prev) => ({ ...prev, [id]: value }));
   };
 
-  // CREATE - optimistic: langsung tambah ke list, baru simulasi API
+ 
   const addTodo = async (text: string) => {
     const tempId = Date.now();
     const newTodo: Todo = { id: tempId, text, completed: false };
 
-    // Optimistic update: tampilkan dulu
+  
     setTodos((prev) => [...prev, newTodo]);
     setItemLoading(tempId, true);
 
     await fakeApiDelay();
 
-    // Simulasi API selesai, update id jadi final
     setTodos((prev) =>
       prev.map((t) => (t.id === tempId ? { ...t, id: tempId } : t))
     );
     setItemLoading(tempId, false);
   };
 
-  // UPDATE text - optimistic
+  
   const updateTodo = async (id: number, text: string) => {
    
 
-    // Optimistic update: langsung ubah teks
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, text } : t)));
     setItemLoading(id, true);
 
     await fakeApiDelay();
 
-    // Simulasi: jika gagal, bisa rollback ke original
-    // setTodos((prev) => prev.map((t) => (t.id === id ? original! : t)));
     setItemLoading(id, false);
   };
 
-  // TOGGLE completed - optimistic
+
   const toggleTodo = async (id: number) => {
-    // Optimistic update: langsung toggle
+    
     setTodos((prev) =>
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
@@ -67,18 +63,15 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     setItemLoading(id, false);
   };
 
-  // DELETE - optimistic
   const deleteTodo = async (id: number) => {
    
 
-    // Optimistic update: langsung hapus dari list
+ 
     setTodos((prev) => prev.filter((t) => t.id !== id));
     setItemLoading(id, true);
 
     await fakeApiDelay();
 
-    // Kalau API gagal, bisa rollback:
-    // setTodos((prev) => [...prev, original!]);
     setItemLoading(id, false);
   };
 
