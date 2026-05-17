@@ -2,13 +2,12 @@ import { useParams, useNavigate } from "react-router-dom";
 import { posts } from "../data/posts";
 
 export default function PostDetailPage() {
-  // useParams mengambil nilai dari URL: /blog/:slug
+ 
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
   const post = posts.find((p) => p.slug === slug);
 
-  // Jika post tidak ditemukan
   if (!post) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-20 text-center">
@@ -29,7 +28,6 @@ export default function PostDetailPage() {
     );
   }
 
-  // Related posts (kategori sama, bukan post ini sendiri)
   const relatedPosts = posts
     .filter((p) => p.category === post.category && p.id !== post.id)
     .slice(0, 2);
