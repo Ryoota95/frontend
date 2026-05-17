@@ -4,7 +4,7 @@ import type { CartItem, CartContextType, Product } from "../types";
 
 const CartContext = createContext<CartContextType | null>(null);
 
-// Simulasi delay API call
+
 const fakeApiDelay = (ms = 700) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -18,9 +18,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const removeLoading = (id: number) =>
     setLoadingIds((prev) => prev.filter((i) => i !== id));
 
-  // ADD TO CART - optimistic update
+  
   const addToCart = async (product: Product) => {
-    // Optimistic: langsung update UI
+    
     setCartItems((prev) => {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
@@ -38,11 +38,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     removeLoading(product.id);
   };
 
-  // UPDATE QUANTITY - optimistic update
+  
   const updateQuantity = async (productId: number, quantity: number) => {
     if (quantity < 1) return;
 
-    // Optimistic: langsung update quantity
+
     setCartItems((prev) =>
       prev.map((i) =>
         i.product.id === productId ? { ...i, quantity } : i
@@ -54,23 +54,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     removeLoading(productId);
   };
 
-  // REMOVE ITEM - optimistic update
   const removeItem = async (productId: number) => {
-    // Simpan backup untuk rollback jika perlu
-    // const backup = cartItems.find((i) => i.product.id === productId);
+   
 
-    // Optimistic: langsung hapus dari cart
     setCartItems((prev) => prev.filter((i) => i.product.id !== productId));
 
     addLoading(productId);
     await fakeApiDelay();
     removeLoading(productId);
 
-    // Jika API gagal, rollback:
-    // setCartItems((prev) => [...prev, backup!]);
   };
 
-  // Computed values dengan useMemo agar tidak hitung ulang tiap render
   const totalPrice = useMemo(
     () => cartItems.reduce((sum, i) => sum + i.product.price * i.quantity, 0),
     [cartItems]
